@@ -1,17 +1,16 @@
-
 # NLP-Based Resume Parser & Matcher
 
-> Rank resumes against a job description using TF-IDF and Cosine Similarity — every core algorithm written from scratch in Python.
+> Rank resumes against a job description using TF-IDF and Cosine Similarity — every core algorithm implemented from scratch in Python.
 
-🔗 **Live Demo:** [NLP Resume Matching](https://nlp-based-resume-matching.streamlit.app/)
+🚀 **Live Demo:** [https://nlp-resume.onrender.com](https://nlp-resume.onrender.com)
 
 ---
 
 ## Overview
 
-NLP-Based Resume Parser & Matcher is a machine learning project that helps recruiters identify the most relevant candidates for a job.
+NLP-Based Resume Parser & Matcher is a machine learning project designed to help recruiters identify the most relevant candidates for a job.
 
-Recruiters can paste a job description, upload resumes, and instantly see candidates ranked by relevance. The system extracts skills, highlights skill gaps, and explains why each similarity score was assigned through an interactive dashboard.
+Recruiters can upload resumes, enter a job description, and instantly view candidates ranked by relevance. The system extracts skills, highlights skill gaps, and explains similarity scores through an interactive dashboard.
 
 ## Core Pipeline
 
@@ -28,41 +27,37 @@ Resume → Tokenization → Stop Word Removal → Stemming → TF-IDF
 Job Description → Tokenization → Stop Word Removal → Stemming → TF-IDF
 ```
 
-## What Makes This Project Special?
-
-The core NLP and machine learning algorithms are implemented from scratch using Python libraries such as `math`, `re`, and `collections`.
-
-No scikit-learn, spaCy, or NLTK is used for the core runtime algorithms.
-
-### Algorithms Implemented
-
-| Algorithm | Description | Module |
-|---|---|---|
-| Term Frequency (TF) | Calculates the frequency of each term | `src/vectorization/tf.py` |
-| Inverse Document Frequency (IDF) | Measures the importance of terms | `src/vectorization/idf.py` |
-| TF-IDF | Combines TF and IDF scores | `src/vectorization/tfidf.py` |
-| Cosine Similarity | Measures similarity between resumes and job descriptions | `src/similarity/cosine.py` |
-| Porter Stemmer | Applies suffix-stripping rules | `src/preprocessing/stemmer.py` |
-| Tokenizer | Cleans and tokenizes text | `src/preprocessing/tokenizer.py` |
-| Stop Words | Removes commonly used words | `src/preprocessing/stopwords.py` |
-
----
-
-## Features
+## Key Features
 
 - Resume parsing from PDF and DOCX files.
 - Job description analysis.
 - Automatic candidate ranking.
-- TF-IDF vectorization from scratch.
-- Cosine similarity-based matching.
+- TF-IDF vectorization implemented from scratch.
+- Cosine similarity-based resume matching.
 - Skill extraction and analysis.
 - Identification of matched and missing skills.
 - Interactive Streamlit dashboard.
-- Resume ranking visualizations.
+- Candidate ranking visualizations.
 - CSV export of candidate results.
 - Sample resumes and job descriptions.
 - Jupyter Notebook walkthrough.
-- Unit tests and validation against scikit-learn.
+- Unit testing and algorithm validation.
+
+---
+
+## Algorithms Implemented From Scratch
+
+The core NLP and machine learning algorithms use Python libraries such as `math`, `re`, and `collections`.
+
+| Algorithm | Description | Module |
+|---|---|---|
+| Term Frequency (TF) | Calculates term frequency | `src/vectorization/tf.py` |
+| Inverse Document Frequency (IDF) | Calculates term importance | `src/vectorization/idf.py` |
+| TF-IDF | Combines TF and IDF | `src/vectorization/tfidf.py` |
+| Cosine Similarity | Measures document similarity | `src/similarity/cosine.py` |
+| Porter Stemmer | Applies stemming rules | `src/preprocessing/stemmer.py` |
+| Tokenizer | Cleans and tokenizes text | `src/preprocessing/tokenizer.py` |
+| Stop Words | Removes common words | `src/preprocessing/stopwords.py` |
 
 ---
 
@@ -79,6 +74,7 @@ No scikit-learn, spaCy, or NLTK is used for the core runtime algorithms.
 | Visualization | Plotly |
 | Notebook | Jupyter Notebook |
 | Testing | pytest |
+| Deployment | Render |
 | Version Control | Git and GitHub |
 
 ---
@@ -146,7 +142,7 @@ pip install -r requirements.txt
 streamlit run app.py
 ```
 
-Open your browser and visit:
+Open your browser:
 
 ```text
 http://localhost:8501
@@ -154,7 +150,7 @@ http://localhost:8501
 
 ### 5. Run the Flask Backend
 
-Alternatively, run the HTML frontend with Flask:
+Alternatively, run the Flask application:
 
 ```bash
 python server.py
@@ -191,14 +187,6 @@ jupyter notebook notebooks/walkthrough.ipynb
 
 ---
 
-## Validation
-
-The project includes tests that validate the custom TF-IDF and cosine similarity implementation against scikit-learn.
-
-The validation tests help verify the correctness of the algorithms and ranking results.
-
----
-
 ## Web API Endpoints
 
 The Flask backend provides the following endpoints:
@@ -212,11 +200,21 @@ The Flask backend provides the following endpoints:
 
 ---
 
-## Live Demo
+## Validation
 
-Try the deployed application:
+The project includes unit tests that validate the custom TF-IDF and cosine similarity implementations against scikit-learn.
 
-**[NLP-Based Resume Matching – Live Demo](https://nlp-based-resume-matching.streamlit.app/)**
+These tests help verify algorithm correctness and ranking results.
+
+---
+
+## Live Deployment
+
+<https://nlp-resume.onrender.com>
+
+**Try the application:** [NLP Resume Parser & Matcher](https://nlp-resume.onrender.com)
+
+The project is deployed on Render.
 
 ---
 
@@ -224,9 +222,9 @@ Try the deployed application:
 
 **Mayank Kalra**
 
-GitHub: [@mayank-kalra](https://github.com/mayank-kalra)
-
-Project Repository: [NLP-Resume](https://github.com/mayank-kalra/NLP-Resume-)
+- GitHub: [@mayank-kalra](https://github.com/mayank-kalra)
+- Repository: [NLP-Resume](https://github.com/mayank-kalra/NLP-Resume-)
+- Live Application: [https://nlp-resume.onrender.com](https://nlp-resume.onrender.com)
 
 ---
 
