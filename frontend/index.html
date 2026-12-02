@@ -14,23 +14,25 @@
 <style>
 :root {
   --bg: #09090f;
-  --surface: rgba(17, 18, 28, 0.82);
+  --surface: rgba(17, 18, 28, 0.84);
   --surface-solid: #12131e;
-  --surface-elev: rgba(26, 28, 43, 0.78);
+  --surface-elev: rgba(26, 28, 43, 0.82);
   --ink: #fafaf9;
   --muted: #9ca3af;
   --border: rgba(255, 255, 255, 0.08);
   --border-strong: rgba(255, 255, 255, 0.16);
   --accent: #818cf8;
   --accent-solid: #6366f1;
-  --emerald: #10b981;
-  --amber: #f59e0b;
+  --emerald: #34d399;
+  --amber: #fbbf24;
+  --rose: #fb7185;
+  --bar-track: rgba(255, 255, 255, 0.08);
 }
 html[data-theme="light"] {
-  --bg: #faf8f5;
-  --surface: rgba(255, 255, 255, 0.90);
+  --bg: #f6f4ef;
+  --surface: rgba(255, 255, 255, 0.92);
   --surface-solid: #ffffff;
-  --surface-elev: rgba(244, 241, 234, 0.92);
+  --surface-elev: rgba(242, 239, 232, 0.95);
   --ink: #111827;
   --muted: #4b5563;
   --border: rgba(17, 24, 39, 0.10);
@@ -38,7 +40,9 @@ html[data-theme="light"] {
   --accent: #4f46e5;
   --accent-solid: #4338ca;
   --emerald: #059669;
-  --amber: #d97706;
+  --amber: #b45309;
+  --rose: #e11d48;
+  --bar-track: rgba(17, 24, 39, 0.08);
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
@@ -51,6 +55,38 @@ body {
 }
 .font-serif-disp { font-family: 'Instrument Serif', Georgia, serif; letter-spacing: -0.02em; }
 .font-mono-code { font-family: 'JetBrains Mono', monospace; }
+.tone-accent { color: var(--accent); }
+.tone-emerald { color: var(--emerald); }
+.tone-amber { color: var(--amber); }
+.tone-rose { color: var(--rose); }
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar { width: 7px; height: 7px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+/* Dropzone active state */
+.dropzone-active {
+  border-color: var(--accent-solid) !important;
+  background: rgba(99, 102, 241, 0.12) !important;
+  transform: scale(1.01);
+}
+
+/* Skill badges */
+.skill-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 7px;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-family: 'JetBrains Mono', monospace;
+  line-height: 1.5;
+}
+.skill-pill-matched { background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.32); color: var(--emerald); }
+.skill-pill-missing { background: rgba(244, 63, 94, 0.10); border: 1px solid rgba(244, 63, 94, 0.28); color: var(--rose); }
+.skill-pill-extra { background: rgba(99, 102, 241, 0.10); border: 1px solid rgba(99, 102, 241, 0.28); color: var(--accent); }
 
 /* Architectural Hairline Grid & Subtle Ambient Glow */
 .arch-grid {
@@ -222,16 +258,20 @@ input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.2); }
       <a href="#faq" class="hover:text-[var(--ink)] transition-colors">Methodology</a>
     </nav>
 
-    <div class="flex items-center gap-2.5">
-      <button id="open-bag-btn" type="button" class="inline-flex items-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--surface-solid)] px-3.5 py-1.5 text-xs font-semibold hover:border-indigo-400/60 transition">
+    <div class="flex items-center gap-2 shrink-0">
+      <span id="engineStatusPill" class="hidden lg:inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 rounded-xl border border-[var(--border)] bg-[var(--surface-elev)] px-2.5 py-1.5 font-mono-code text-[10px] text-[var(--muted)]">
+        <span id="engineStatusDot" class="h-1.5 w-1.5 shrink-0 rounded-full bg-amber-400"></span>
+        <span id="engineStatusText">Connecting…</span>
+      </span>
+      <button id="open-bag-btn" type="button" class="inline-flex items-center gap-2 whitespace-nowrap shrink-0 rounded-xl border border-[var(--border-strong)] bg-[var(--surface-solid)] px-3.5 py-1.5 text-xs font-semibold hover:border-indigo-400/60 transition">
         <span>Shortlist</span>
-        <span id="bag-count-badge" class="rounded-md bg-indigo-500/15 px-1.5 py-0.5 font-mono-code text-[11px] text-indigo-400">0</span>
+        <span id="bag-count-badge" class="rounded-md bg-indigo-500/15 px-1.5 py-0.5 font-mono-code text-[11px] tone-accent">0</span>
       </button>
-      <button id="watchDemoBtnHeader" type="button" class="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface-elev)] px-3.5 py-1.5 text-xs font-medium hover:border-[var(--border-strong)] transition">
-        <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+      <button id="watchDemoBtnHeader" type="button" class="inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 rounded-xl border border-[var(--border)] bg-[var(--surface-elev)] px-3.5 py-1.5 text-xs font-medium hover:border-[var(--border-strong)] transition">
+        <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400"></span>
         <span>Pipeline Reel</span>
       </button>
-      <button id="theme-toggle-btn" type="button" class="flex h-8 w-8 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface-solid)] text-xs hover:border-[var(--border-strong)] transition" aria-label="Toggle theme">
+      <button id="theme-toggle-btn" type="button" class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface-solid)] text-xs hover:border-[var(--border-strong)] transition" aria-label="Toggle theme">
         <span id="theme-icon">☀</span>
       </button>
     </div>
@@ -310,26 +350,30 @@ input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.2); }
 
           <div class="stack-layer" data-depth="1">
             <div class="flex items-center justify-between">
-              <span class="font-mono-code text-[10px] uppercase tracking-widest text-[var(--muted)]">RANK #02</span>
-              <span class="font-mono-code text-[10px] text-indigo-400">68.2%</span>
+              <span class="font-mono-code text-[10px] uppercase tracking-widest text-[var(--muted)]" id="stackMidTag">RANK #02</span>
+              <span class="font-mono-code text-[10px] tone-accent" id="stackMidScore">68.2%</span>
             </div>
             <div>
-              <div class="text-base font-semibold">Rohan Mehta — ML Practitioner</div>
-              <div class="font-mono-code text-[11px] text-[var(--muted)]">Scikit-learn · PCA · Plotly</div>
+              <div class="text-base font-semibold truncate" id="stackMidName">Rohan Mehta — ML Practitioner</div>
+              <div class="font-mono-code text-[11px] text-[var(--muted)] truncate" id="stackMidSub">Scikit-learn · PCA · Plotly</div>
             </div>
-            <div class="h-1 w-full rounded-full bg-indigo-500/15"></div>
+            <div class="h-1.5 w-full rounded-full bg-[var(--bar-track)] overflow-hidden">
+              <div id="stackMidBar" class="h-full rounded-full bg-indigo-500/70" style="width: 68.2%"></div>
+            </div>
           </div>
 
           <div class="stack-layer" data-depth="2">
             <div class="flex items-center justify-between">
-              <span class="font-mono-code text-[10px] uppercase tracking-widest text-[var(--muted)]">RANK #03</span>
-              <span class="font-mono-code text-[10px] text-[var(--muted)]">54.1%</span>
+              <span class="font-mono-code text-[10px] uppercase tracking-widest text-[var(--muted)]" id="stackBackTag">RANK #03</span>
+              <span class="font-mono-code text-[10px] text-[var(--muted)]" id="stackBackScore">54.1%</span>
             </div>
             <div>
-              <div class="text-base font-semibold">Priya Nair — Full-Stack AI</div>
-              <div class="font-mono-code text-[11px] text-[var(--muted)]">FastAPI · LLMs · RAG</div>
+              <div class="text-base font-semibold truncate" id="stackBackName">Priya Nair — Full-Stack AI</div>
+              <div class="font-mono-code text-[11px] text-[var(--muted)] truncate" id="stackBackSub">FastAPI · LLMs · RAG</div>
             </div>
-            <div class="h-1 w-full rounded-full bg-indigo-500/15"></div>
+            <div class="h-1.5 w-full rounded-full bg-[var(--bar-track)] overflow-hidden">
+              <div id="stackBackBar" class="h-full rounded-full bg-indigo-500/45" style="width: 54.1%"></div>
+            </div>
           </div>
         </div>
       </div>
@@ -388,8 +432,8 @@ input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.2); }
         </div>
 
         <div class="grid sm:grid-cols-2 gap-3">
-          <label class="flex flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--surface-elev)] p-4 cursor-pointer hover:border-indigo-400/70 transition text-center">
-            <span class="text-xs font-semibold">Upload Resume Files</span>
+          <label id="dropZone" class="flex flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--surface-elev)] p-4 cursor-pointer hover:border-indigo-400/70 transition text-center">
+            <span class="text-xs font-semibold">Upload or Drop Resume Files</span>
             <span class="font-mono-code text-[11px] text-[var(--muted)]">.pdf, .docx, .txt, .md, .csv</span>
             <input id="resumeFileInput" type="file" multiple accept=".pdf,.docx,.txt,.md,.csv" class="hidden" />
           </label>
@@ -401,10 +445,10 @@ input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.2); }
 
         <div>
           <div class="flex justify-between font-mono-code text-[11px] text-[var(--muted)] mb-2">
-            <span>ACTIVE CORPUS</span>
-            <span id="resumePoolCount" class="text-emerald-400">5 documents</span>
+            <span>ACTIVE CORPUS <span class="opacity-60">(click chip to preview)</span></span>
+            <span id="resumePoolCount" class="tone-emerald">5 documents</span>
           </div>
-          <div id="resumePoolChips" class="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto"></div>
+          <div id="resumePoolChips" class="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto"></div>
         </div>
 
         <div class="border-t border-[var(--border)] pt-4 space-y-2">
@@ -444,13 +488,27 @@ input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.2); }
 
     <!-- Segmented 4-Tab Bar -->
     <div class="panel p-1.5 flex flex-wrap gap-1">
-      <button data-tab="rankings" class="tab-btn flex-1 min-w-[140px] rounded-xl bg-indigo-500 text-white px-4 py-2 text-xs font-semibold transition">Candidate Rankings</button>
-      <button data-tab="skills" class="tab-btn flex-1 min-w-[140px] rounded-xl px-4 py-2 text-xs font-medium text-[var(--muted)] hover:text-[var(--ink)] transition">Skills Matrix</button>
-      <button data-tab="math" class="tab-btn flex-1 min-w-[140px] rounded-xl px-4 py-2 text-xs font-medium text-[var(--muted)] hover:text-[var(--ink)] transition">Mathematical Proof</button>
-      <button data-tab="charts" class="tab-btn flex-1 min-w-[140px] rounded-xl px-4 py-2 text-xs font-medium text-[var(--muted)] hover:text-[var(--ink)] transition">Visualizations</button>
+      <button data-tab="rankings" class="tab-btn flex-1 min-w-[140px] rounded-xl bg-indigo-500 text-white px-4 py-2 text-xs font-semibold">Candidate Rankings</button>
+      <button data-tab="skills" class="tab-btn flex-1 min-w-[140px] rounded-xl px-4 py-2 text-xs font-medium text-[var(--muted)] hover:text-[var(--ink)]">Skills Matrix</button>
+      <button data-tab="math" class="tab-btn flex-1 min-w-[140px] rounded-xl px-4 py-2 text-xs font-medium text-[var(--muted)] hover:text-[var(--ink)]">Mathematical Proof</button>
+      <button data-tab="charts" class="tab-btn flex-1 min-w-[140px] rounded-xl px-4 py-2 text-xs font-medium text-[var(--muted)] hover:text-[var(--ink)]">Visualizations</button>
     </div>
 
-    <div id="tab-rankings" class="tab-panel space-y-3"></div>
+    <div id="tab-rankings" class="tab-panel space-y-4">
+      <div class="panel p-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex-1 min-w-[200px]">
+          <input id="rankingsSearchInput" type="search" placeholder="Filter candidates by name or skill (e.g. python, docker)..." class="w-full rounded-xl border border-[var(--border)] bg-[var(--surface-elev)] px-3.5 py-2 text-xs focus:outline-none focus:border-indigo-400" />
+        </div>
+        <div class="flex items-center gap-2 text-xs">
+          <span class="font-mono-code text-[10px] uppercase text-[var(--muted)]">Sort by</span>
+          <select id="rankingsSortSelect" class="rounded-xl border border-[var(--border)] bg-[var(--surface-solid)] px-3 py-2 text-xs font-medium focus:outline-none focus:border-indigo-400">
+            <option value="cosine">Cosine Similarity</option>
+            <option value="skills">Skill Coverage</option>
+          </select>
+        </div>
+      </div>
+      <div id="rankingsCardsList" class="space-y-3"></div>
+    </div>
     <div id="tab-skills" class="tab-panel hidden space-y-5"></div>
     <div id="tab-math" class="tab-panel hidden space-y-4">
       <div class="panel p-5 flex flex-wrap items-center justify-between gap-4">
@@ -572,6 +630,21 @@ input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.2); }
   </div>
 </div>
 
+<!-- PREVIEW RESUME MODAL -->
+<div id="previewResumeModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+  <div id="previewResumeBackdrop" class="absolute inset-0 bg-black/65 backdrop-blur-sm"></div>
+  <div class="relative z-10 w-full max-w-2xl rounded-2xl border border-[var(--border-strong)] bg-[var(--surface-solid)] p-6 space-y-4 shadow-2xl">
+    <div class="flex items-center justify-between border-b border-[var(--border)] pb-3">
+      <div>
+        <span class="font-mono-code text-[10px] uppercase tracking-wider tone-accent">Resume Document Preview</span>
+        <h3 id="previewResumeTitle" class="text-base font-semibold mt-0.5">Candidate</h3>
+      </div>
+      <button id="closePreviewResumeBtn" type="button" class="rounded-lg border border-[var(--border)] px-3 py-1 text-xs font-medium hover:border-[var(--border-strong)]">Close</button>
+    </div>
+    <pre id="previewResumeBody" class="max-h-[55vh] overflow-y-auto whitespace-pre-wrap rounded-xl border border-[var(--border)] bg-[var(--surface-elev)] p-4 font-mono-code text-xs leading-relaxed text-[var(--ink)]"></pre>
+  </div>
+</div>
+
 <!-- 5-STAGE PIPELINE MODAL -->
 <div id="showreelModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
   <div id="showreelBackdrop" class="absolute inset-0 bg-black/75 backdrop-blur-md"></div>
@@ -689,12 +762,29 @@ function updateHeroStack() {
         { name: 'Rohan_Mehta_ML.txt', cosinePct: 68.2, matchedSkills: new Array(11), cosDetail: { similarity: 0.682 } },
         { name: 'Priya_Nair_FullStackAI.txt', cosinePct: 54.1, matchedSkills: new Array(9), cosDetail: { similarity: 0.541 } }
       ];
-  const item = list[stackCycleIdx % list.length];
-  document.getElementById('stackTopTag').textContent = `RANK #0${(stackCycleIdx % list.length) + 1} · VECTOR ALIGNMENT`;
-  document.getElementById('stackTopScore').textContent = `${item.cosinePct.toFixed(1)}%`;
-  document.getElementById('stackTopName').textContent = item.name.replace(/\.[^.]+$/, '').replace(/_/g, ' ');
-  document.getElementById('stackTopSub').textContent = `cos(θ) = ${item.cosDetail.similarity.toFixed(3)} · ${item.matchedSkills.length} Matched Skills`;
-  document.getElementById('stackTopBar').style.width = `${Math.min(100, item.cosinePct).toFixed(1)}%`;
+  const getAt = (offset) => list[(stackCycleIdx + offset) % list.length];
+  const top = getAt(0);
+  const mid = getAt(1);
+  const back = getAt(2);
+  const cleanName = (n) => n.replace(/\.[^.]+$/, '').replace(/_/g, ' ');
+
+  document.getElementById('stackTopTag').textContent = `RANK #0${((stackCycleIdx) % list.length) + 1} · VECTOR ALIGNMENT`;
+  document.getElementById('stackTopScore').textContent = `${top.cosinePct.toFixed(1)}%`;
+  document.getElementById('stackTopName').textContent = cleanName(top.name);
+  document.getElementById('stackTopSub').textContent = `cos(θ) = ${top.cosDetail.similarity.toFixed(3)} · ${top.matchedSkills.length} Matched Skills`;
+  document.getElementById('stackTopBar').style.width = `${Math.min(100, top.cosinePct).toFixed(1)}%`;
+
+  document.getElementById('stackMidTag').textContent = `RANK #0${((stackCycleIdx + 1) % list.length) + 1}`;
+  document.getElementById('stackMidScore').textContent = `${mid.cosinePct.toFixed(1)}%`;
+  document.getElementById('stackMidName').textContent = cleanName(mid.name);
+  document.getElementById('stackMidSub').textContent = `${mid.matchedSkills.length} matched skills · cos(θ) = ${mid.cosDetail.similarity.toFixed(3)}`;
+  document.getElementById('stackMidBar').style.width = `${Math.min(100, mid.cosinePct).toFixed(1)}%`;
+
+  document.getElementById('stackBackTag').textContent = `RANK #0${((stackCycleIdx + 2) % list.length) + 1}`;
+  document.getElementById('stackBackScore').textContent = `${back.cosinePct.toFixed(1)}%`;
+  document.getElementById('stackBackName').textContent = cleanName(back.name);
+  document.getElementById('stackBackSub').textContent = `${back.matchedSkills.length} matched skills · cos(θ) = ${back.cosDetail.similarity.toFixed(3)}`;
+  document.getElementById('stackBackBar').style.width = `${Math.min(100, back.cosinePct).toFixed(1)}%`;
 }
 
 document.querySelector('[data-cycle-stack]').addEventListener('click', () => {
@@ -737,21 +827,66 @@ function getActiveResumes() {
 
 function renderResumePool() {
   const pool = getActiveResumes();
+  const uploadedIds = new Set(uploadedResumes.map(u => u.id));
   document.getElementById('resumePoolCount').textContent = `${pool.length} document${pool.length === 1 ? '' : 's'}`;
-  document.getElementById('resumePoolChips').innerHTML = pool.map(r => `
-    <span class="inline-flex items-center rounded-lg border border-[var(--border)] bg-[var(--surface-solid)] px-2.5 py-1 font-mono-code text-[11px]">${escapeHtml(r.name)}</span>
-  `).join('') || '<span class="text-xs text-[var(--muted)]">No resumes in corpus.</span>';
+  document.getElementById('resumePoolChips').innerHTML = pool.map(r => {
+    const isCustom = uploadedIds.has(r.id);
+    return `
+      <div class="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-solid)] px-2.5 py-1 font-mono-code text-[11px] hover:border-indigo-400/50 transition">
+        <button type="button" data-preview-id="${escapeHtml(r.id)}" class="text-left hover:text-indigo-400 transition" title="Preview resume"><span>${escapeHtml(r.name)}</span></button>
+        ${isCustom ? `<button type="button" data-remove-id="${escapeHtml(r.id)}" class="ml-0.5 text-[var(--muted)] hover:text-rose-400 transition" aria-label="Remove ${escapeHtml(r.name)}">×</button>` : ''}
+      </div>
+    `;
+  }).join('') || '<span class="text-xs text-[var(--muted)]">No resumes in corpus.</span>';
+
+  document.querySelectorAll('[data-preview-id]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const item = getActiveResumes().find(x => x.id === btn.getAttribute('data-preview-id'));
+      if (!item) return;
+      document.getElementById('previewResumeTitle').textContent = item.name;
+      document.getElementById('previewResumeBody').textContent = item.text;
+      const pm = document.getElementById('previewResumeModal');
+      pm.classList.remove('hidden');
+      pm.classList.add('flex');
+    });
+  });
+
+  document.querySelectorAll('[data-remove-id]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const rid = btn.getAttribute('data-remove-id');
+      uploadedResumes = uploadedResumes.filter(x => x.id !== rid);
+      renderResumePool();
+      showToast('Removed document from corpus');
+    });
+  });
 }
+
+function closePreviewModal() {
+  const pm = document.getElementById('previewResumeModal');
+  pm.classList.add('hidden');
+  pm.classList.remove('flex');
+}
+document.getElementById('closePreviewResumeBtn').addEventListener('click', closePreviewModal);
+document.getElementById('previewResumeBackdrop').addEventListener('click', closePreviewModal);
 
 useSampleJD.addEventListener('change', syncJDUI);
 sampleJDSelect.addEventListener('change', syncJDUI);
 jdTextarea.addEventListener('input', syncJDUI);
 useSampleResumes.addEventListener('change', renderResumePool);
-minThreshold.addEventListener('input', () => { document.getElementById('thresholdValueLabel').textContent = `${minThreshold.value}%`; });
+minThreshold.addEventListener('input', () => {
+  const val = Number(minThreshold.value);
+  document.getElementById('thresholdValueLabel').textContent = `${val}%`;
+  if (currentAnalysis) {
+    currentAnalysis.threshold = val;
+    currentAnalysis.filtered = currentAnalysis.candidates.filter(c => c.cosinePct >= val);
+    stackCycleIdx = 0;
+    updateHeroStack();
+    renderResultsDashboard(false);
+  }
+});
 
-document.getElementById('resumeFileInput').addEventListener('change', async e => {
-  const input = e.target;
-  const files = Array.from(input.files || []);
+async function handleSelectedFiles(fileList) {
+  const files = Array.from(fileList || []);
   if (!files.length) return;
   let added = 0;
   const needsParsing = [];
@@ -775,9 +910,26 @@ document.getElementById('resumeFileInput').addEventListener('change', async e =>
       });
     } catch (err) { showToast(err.message); }
   }
-  input.value = '';
   renderResumePool();
   if (added) showToast(`Added ${added} document(s) to corpus`);
+}
+
+document.getElementById('resumeFileInput').addEventListener('change', async e => {
+  await handleSelectedFiles(e.target.files);
+  e.target.value = '';
+});
+
+const dropZone = document.getElementById('dropZone');
+['dragenter', 'dragover'].forEach(evt => dropZone.addEventListener(evt, e => {
+  e.preventDefault();
+  dropZone.classList.add('dropzone-active');
+}));
+['dragleave', 'drop'].forEach(evt => dropZone.addEventListener(evt, e => {
+  e.preventDefault();
+  dropZone.classList.remove('dropzone-active');
+}));
+dropZone.addEventListener('drop', e => {
+  if (e.dataTransfer && e.dataTransfer.files) handleSelectedFiles(e.dataTransfer.files);
 });
 
 // Custom Resume Modal
@@ -851,48 +1003,89 @@ function animateKPI(el, target, suffix = '') {
   }
 }
 
-function renderResultsDashboard() {
-  const { filtered, candidates, jdSkills, threshold } = currentAnalysis;
-  animateKPI(document.getElementById('kpiCount'), filtered.length, '');
-  document.getElementById('kpiThresholdNote').textContent = threshold > 0 ? `Threshold ≥ ${threshold}%` : 'Full corpus';
-  const avgSkill = filtered.length ? filtered.reduce((s, c) => s + c.skillMatchPct, 0) / filtered.length : 0;
-  animateKPI(document.getElementById('kpiAvgSkill'), avgSkill, '%');
-  animateKPI(document.getElementById('kpiBestSkill'), filtered[0] ? filtered[0].skillMatchPct : 0, '%');
-  document.getElementById('kpiBestName').textContent = filtered[0] ? filtered[0].name : 'None';
-  animateKPI(document.getElementById('kpiJdSkills'), jdSkills.found.length, '');
+function renderRankingsList() {
+  if (!currentAnalysis) return;
+  const { filtered, jdSkills } = currentAnalysis;
+  const q = (document.getElementById('rankingsSearchInput')?.value || '').trim().toLowerCase();
+  const sortMode = document.getElementById('rankingsSortSelect')?.value || 'cosine';
 
-  document.getElementById('tab-rankings').innerHTML = filtered.map((c, idx) => {
+  let list = [...filtered];
+  if (q) {
+    list = list.filter(c =>
+      c.name.toLowerCase().includes(q) ||
+      c.matchedSkills.some(s => s.toLowerCase().includes(q)) ||
+      c.extraSkills.some(s => s.toLowerCase().includes(q))
+    );
+  }
+  if (sortMode === 'skills') {
+    list.sort((a, b) => (b.skillMatchPct - a.skillMatchPct) || (b.cosinePct - a.cosinePct));
+  }
+
+  const container = document.getElementById('rankingsCardsList');
+  const openIds = new Set(Array.from(container.querySelectorAll('details[open]')).map(el => el.getAttribute('data-cand-details')));
+  if (!filtered.length) {
+    container.innerHTML = '<div class="panel p-6 text-center text-xs text-[var(--muted)]">No candidates met the minimum threshold.</div>';
+    return;
+  }
+  if (!list.length) {
+    container.innerHTML = '<div class="panel p-6 text-center text-xs text-[var(--muted)]">No candidates matched your search query.</div>';
+    return;
+  }
+
+  container.innerHTML = list.map((c, idx) => {
     const inBag = shortlistBag.includes(c.id);
+    const isOpen = openIds.has(String(c.id));
     const tierBorder = idx === 0 ? 'border-amber-400/40' : '';
+    const tierBadge = c.cosinePct >= 55
+      ? '<span class="rounded-md bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 font-mono-code text-[10px] tone-emerald">STRONG FIT</span>'
+      : c.cosinePct >= 30
+        ? '<span class="rounded-md bg-indigo-500/15 border border-indigo-500/30 px-2 py-0.5 font-mono-code text-[10px] tone-accent">MODERATE FIT</span>'
+        : '<span class="rounded-md bg-slate-500/15 border border-slate-500/30 px-2 py-0.5 font-mono-code text-[10px] text-[var(--muted)]">EXPLORATORY</span>';
+
+    const matchedPills = c.matchedSkills.map(s => `<span class="skill-pill skill-pill-matched">✓ ${escapeHtml(s)}</span>`).join('') || '<span class="text-[var(--muted)]">None</span>';
+    const missingPills = c.missingSkills.map(s => `<span class="skill-pill skill-pill-missing">✕ ${escapeHtml(s)}</span>`).join('') || '<span class="tone-emerald">Zero gaps</span>';
+    const extraPills = c.extraSkills.slice(0, 12).map(s => `<span class="skill-pill skill-pill-extra">+ ${escapeHtml(s)}</span>`).join('') || '<span class="text-[var(--muted)]">None</span>';
+
     return `
       <div class="panel p-5 space-y-4 ${tierBorder}">
         <div class="flex flex-wrap items-center justify-between gap-4">
-          <div class="flex items-center gap-3.5">
-            <span class="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--border-strong)] bg-[var(--surface-solid)] font-mono-code text-xs font-semibold ${idx === 0 ? 'text-amber-400' : 'text-[var(--muted)]'}">#0${idx + 1}</span>
-            <div>
-              <h4 class="text-sm sm:text-base font-semibold">${escapeHtml(c.name)}</h4>
-              <p class="font-mono-code text-[11px] text-[var(--muted)]">${c.matchedSkills.length}/${jdSkills.found.length} required skills · ${c.extraSkills.length} additional skills</p>
+          <div class="flex items-center gap-3.5 min-w-0">
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--border-strong)] bg-[var(--surface-solid)] font-mono-code text-xs font-semibold ${idx === 0 ? 'tone-amber' : 'text-[var(--muted)]'}">#0${idx + 1}</span>
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <h4 class="text-sm sm:text-base font-semibold truncate">${escapeHtml(c.name)}</h4>
+                ${tierBadge}
+              </div>
+              <p class="font-mono-code text-[11px] text-[var(--muted)] mt-0.5">${c.matchedSkills.length}/${jdSkills.found.length} required skills · ${c.extraSkills.length} bonus skills</p>
             </div>
           </div>
           <div class="flex flex-wrap items-center gap-5">
-            <div class="text-right"><span class="block font-mono-code text-[10px] text-[var(--muted)]">COSINE</span><b class="font-serif-disp text-2xl text-emerald-400">${c.cosinePct.toFixed(1)}%</b></div>
-            <div class="text-right"><span class="block font-mono-code text-[10px] text-[var(--muted)]">COVERAGE</span><b class="font-serif-disp text-2xl text-indigo-400">${c.skillMatchPct.toFixed(1)}%</b></div>
-            <button type="button" data-shortlist-toggle="${c.id}" class="rounded-xl px-3.5 py-2 text-xs font-semibold transition ${inBag ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/40' : 'border border-[var(--border-strong)] bg-[var(--surface-solid)] hover:border-indigo-400'}">${inBag ? 'Shortlisted ✓' : '+ Shortlist'}</button>
+            <div class="text-right min-w-[76px]">
+              <span class="block font-mono-code text-[10px] text-[var(--muted)]">COSINE</span>
+              <b class="font-serif-disp text-2xl tone-emerald">${c.cosinePct.toFixed(1)}%</b>
+              <div class="mt-1 h-1.5 w-20 rounded-full bg-[var(--bar-track)] overflow-hidden ml-auto"><div class="h-full rounded-full bg-emerald-400" style="width:${Math.min(100, c.cosinePct).toFixed(1)}%"></div></div>
+            </div>
+            <div class="text-right min-w-[76px]">
+              <span class="block font-mono-code text-[10px] text-[var(--muted)]">COVERAGE</span>
+              <b class="font-serif-disp text-2xl tone-accent">${c.skillMatchPct.toFixed(1)}%</b>
+              <div class="mt-1 h-1.5 w-20 rounded-full bg-[var(--bar-track)] overflow-hidden ml-auto"><div class="h-full rounded-full bg-indigo-400" style="width:${Math.min(100, c.skillMatchPct).toFixed(1)}%"></div></div>
+            </div>
+            <button type="button" data-shortlist-toggle="${c.id}" class="rounded-xl px-3.5 py-2 text-xs font-semibold transition ${inBag ? 'bg-emerald-500/15 tone-emerald border border-emerald-500/40' : 'border border-[var(--border-strong)] bg-[var(--surface-solid)] hover:border-indigo-400'}">${inBag ? 'Shortlisted ✓' : '+ Shortlist'}</button>
           </div>
         </div>
-        <details>
-          <summary class="cursor-pointer font-mono-code text-xs text-indigo-400 hover:underline">Inspect Skills &amp; TF-IDF Terms</summary>
-          <div class="mt-4 pt-4 border-t border-[var(--border)] grid md:grid-cols-2 gap-4 text-xs">
-            <div class="space-y-2 leading-relaxed">
-              <p><b class="text-emerald-400">Matched:</b> ${escapeHtml(c.matchedSkills.join(', ')) || 'None'}</p>
-              <p><b class="text-rose-400">Missing:</b> ${escapeHtml(c.missingSkills.join(', ')) || 'None'}</p>
-              <p><b class="text-indigo-400">Additional:</b> ${escapeHtml(c.extraSkills.join(', ')) || 'None'}</p>
+        <details data-cand-details="${escapeHtml(c.id)}" ${isOpen ? 'open' : ''}>
+          <summary class="cursor-pointer font-mono-code text-xs tone-accent hover:underline">Inspect Skills &amp; TF-IDF Terms</summary>
+          <div class="mt-4 pt-4 border-t border-[var(--border)] grid md:grid-cols-2 gap-5 text-xs">
+            <div class="space-y-3">
+              <div><span class="block font-mono-code text-[10px] uppercase tone-emerald mb-1.5">Matched Skills (${c.matchedSkills.length})</span><div class="flex flex-wrap gap-1.5">${matchedPills}</div></div>
+              <div><span class="block font-mono-code text-[10px] uppercase tone-rose mb-1.5">Missing Required (${c.missingSkills.length})</span><div class="flex flex-wrap gap-1.5">${missingPills}</div></div>
+              <div><span class="block font-mono-code text-[10px] uppercase tone-accent mb-1.5">Additional Skills (${c.extraSkills.length})</span><div class="flex flex-wrap gap-1.5">${extraPills}</div></div>
             </div>
-            <div class="overflow-x-auto rounded-xl border border-[var(--border)]">
+            <div class="overflow-x-auto rounded-xl border border-[var(--border)] self-start">
               <table class="w-full text-left font-mono-code text-[11px]">
-                <thead class="bg-[var(--surface-elev)] text-[var(--muted)]"><tr><th class="p-2">Stem</th><th class="p-2">TF</th><th class="p-2">IDF</th><th class="p-2">TF-IDF</th></tr></thead>
+                <thead class="bg-[var(--surface-elev)] text-[var(--muted)]"><tr><th class="p-2.5">Stem</th><th class="p-2.5">TF</th><th class="p-2.5">IDF</th><th class="p-2.5">TF-IDF</th></tr></thead>
                 <tbody class="divide-y divide-[var(--border)]">
-                  ${c.topTerms.slice(0, 5).map(t => `<tr><td class="p-2 text-indigo-400">${escapeHtml(t.term)}</td><td class="p-2">${t.tf.toFixed(3)}</td><td class="p-2">${t.idf.toFixed(3)}</td><td class="p-2">${t.tfidf.toFixed(4)}</td></tr>`).join('')}
+                  ${c.topTerms.slice(0, 6).map(t => `<tr><td class="p-2.5 tone-accent font-medium">${escapeHtml(t.term)}</td><td class="p-2.5">${t.tf.toFixed(3)}</td><td class="p-2.5">${t.idf.toFixed(3)}</td><td class="p-2.5 font-semibold">${t.tfidf.toFixed(4)}</td></tr>`).join('')}
                 </tbody>
               </table>
             </div>
@@ -900,19 +1093,161 @@ function renderResultsDashboard() {
         </details>
       </div>
     `;
-  }).join('') || '<div class="panel p-6 text-center text-xs text-[var(--muted)]">No candidates met the minimum threshold.</div>';
+  }).join('');
 
   document.querySelectorAll('[data-shortlist-toggle]').forEach(b => b.addEventListener('click', () => toggleShortlist(b.getAttribute('data-shortlist-toggle'))));
+}
+
+function renderCharts() {
+  if (!currentAnalysis) return;
+  const { filtered } = currentAnalysis;
+  Object.values(chartInstances).forEach(ch => ch.destroy());
+  chartInstances = {};
+
+  const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+  const tickColor = isLight ? '#4b5563' : '#9ca3af';
+  const gridColor = isLight ? 'rgba(17,24,39,0.08)' : 'rgba(255,255,255,0.08)';
+  Chart.defaults.color = tickColor;
+  Chart.defaults.borderColor = gridColor;
+
+  const labels = filtered.map(c => c.name.replace(/\.[^.]+$/, ''));
+  const cosScores = filtered.map(c => Number(c.cosinePct.toFixed(1)));
+
+  chartInstances.bar = new Chart(document.getElementById('barScoreChart'), {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [{
+        label: 'Cosine Similarity (%)',
+        data: cosScores,
+        backgroundColor: cosScores.map(v => v >= 55 ? '#10b981' : v >= 30 ? '#6366f1' : '#64748b'),
+        borderRadius: 8
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { display: false } },
+        y: { beginAtZero: true, max: 100, grid: { color: gridColor } }
+      }
+    }
+  });
+
+  chartInstances.grouped = new Chart(document.getElementById('groupedSkillChart'), {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [
+        { label: 'Matched', data: filtered.map(c => c.matchedSkills.length), backgroundColor: '#10b981', borderRadius: 6 },
+        { label: 'Missing', data: filtered.map(c => c.missingSkills.length), backgroundColor: '#f59e0b', borderRadius: 6 }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        x: { grid: { display: false } },
+        y: { beginAtZero: true, grid: { color: gridColor } }
+      }
+    }
+  });
+
+  chartInstances.scatter = new Chart(document.getElementById('scatterChart'), {
+    type: 'scatter',
+    data: {
+      datasets: [{
+        label: 'Candidates',
+        data: filtered.map(c => ({ x: Number(c.cosinePct.toFixed(1)), y: Number(c.skillMatchPct.toFixed(1)), name: c.name })),
+        backgroundColor: isLight ? '#4f46e5' : '#818cf8',
+        pointRadius: 7,
+        pointHoverRadius: 9
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        tooltip: {
+          callbacks: {
+            label: ctx => {
+              const pt = ctx.raw;
+              return `${pt.name}: Cosine ${pt.x}% · Skills ${pt.y}%`;
+            }
+          }
+        }
+      },
+      scales: {
+        x: { min: 0, max: 100, title: { display: true, text: 'Cosine Similarity (%)' }, grid: { color: gridColor } },
+        y: { min: 0, max: 100, title: { display: true, text: 'Skill Coverage (%)' }, grid: { color: gridColor } }
+      }
+    }
+  });
+}
+
+function renderResultsDashboard(animate = true) {
+  const { filtered, candidates, jdSkills, threshold } = currentAnalysis;
+  if (animate) {
+    animateKPI(document.getElementById('kpiCount'), filtered.length, '');
+  } else {
+    document.getElementById('kpiCount').textContent = String(filtered.length);
+  }
+  document.getElementById('kpiThresholdNote').textContent = threshold > 0 ? `Threshold ≥ ${threshold}%` : 'Full corpus';
+  const avgSkill = filtered.length ? filtered.reduce((s, c) => s + c.skillMatchPct, 0) / filtered.length : 0;
+  if (animate) {
+    animateKPI(document.getElementById('kpiAvgSkill'), avgSkill, '%');
+    animateKPI(document.getElementById('kpiBestSkill'), filtered[0] ? filtered[0].skillMatchPct : 0, '%');
+    animateKPI(document.getElementById('kpiJdSkills'), jdSkills.found.length, '');
+  } else {
+    document.getElementById('kpiAvgSkill').textContent = `${avgSkill.toFixed(1)}%`;
+    document.getElementById('kpiBestSkill').textContent = `${(filtered[0] ? filtered[0].skillMatchPct : 0).toFixed(1)}%`;
+    document.getElementById('kpiJdSkills').textContent = String(jdSkills.found.length);
+  }
+  document.getElementById('kpiBestName').textContent = filtered[0] ? filtered[0].name : 'None';
+
+  renderRankingsList();
+
+  const reqSkills = jdSkills.found || [];
+  const matrixRows = reqSkills.map(skill => {
+    const cells = candidates.map(c => {
+      const has = c.matchedSkills.some(m => m.toLowerCase() === skill.toLowerCase());
+      return `<td class="p-2.5 text-center">${has ? '<span class="inline-flex h-5 w-5 items-center justify-center rounded-md bg-emerald-500/15 tone-emerald font-mono-code text-[11px]">✓</span>' : '<span class="inline-flex h-5 w-5 items-center justify-center rounded-md bg-rose-500/10 tone-rose font-mono-code text-[11px]">—</span>'}</td>`;
+    }).join('');
+    return `<tr class="hover:bg-[var(--surface-elev)]/60 transition"><td class="p-2.5 font-mono-code text-xs font-medium sticky left-0 bg-[var(--surface-solid)]">${escapeHtml(skill)}</td>${cells}</tr>`;
+  }).join('');
 
   document.getElementById('tab-skills').innerHTML = `
     <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
       ${Object.entries(jdSkills.byCategory).map(([cat, sk]) => `
         <div class="panel p-4 space-y-2.5">
-          <div class="font-mono-code text-[10px] font-semibold uppercase tracking-wider text-indigo-400">${escapeHtml(cat.replace(/_/g, ' '))}</div>
+          <div class="font-mono-code text-[10px] font-semibold uppercase tracking-wider tone-accent">${escapeHtml(cat.replace(/_/g, ' '))}</div>
           <div class="flex flex-wrap gap-1.5">${sk.map(s => `<span class="rounded-md border border-[var(--border)] bg-[var(--surface-elev)] px-2 py-0.5 text-xs">${escapeHtml(s)}</span>`).join('')}</div>
         </div>
       `).join('')}
     </div>
+    ${reqSkills.length && candidates.length ? `
+      <div class="panel p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-semibold">Candidate × Required Skill Coverage Matrix</h3>
+            <p class="text-xs text-[var(--muted)]">Cross-reference every target skill extracted from the Job Description across all candidates</p>
+          </div>
+          <span class="font-mono-code text-[11px] text-[var(--muted)]">${reqSkills.length} target skills · ${candidates.length} candidates</span>
+        </div>
+        <div class="overflow-x-auto rounded-xl border border-[var(--border)]">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-[var(--surface-elev)] font-mono-code text-[10px] uppercase text-[var(--muted)]">
+              <tr>
+                <th class="p-2.5 sticky left-0 bg-[var(--surface-elev)]">Skill</th>
+                ${candidates.map(c => `<th class="p-2.5 text-center whitespace-nowrap">${escapeHtml(c.name.replace(/\.[^.]+$/, ''))}</th>`).join('')}
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[var(--border)]">${matrixRows}</tbody>
+          </table>
+        </div>
+      </div>
+    ` : ''}
   `;
 
   const sel = document.getElementById('mathInspectSelect');
@@ -920,42 +1255,59 @@ function renderResultsDashboard() {
   sel.onchange = () => renderMathCandidate(candidates[Number(sel.value)]);
   if (candidates.length) renderMathCandidate(candidates[0]);
 
-  Object.values(chartInstances).forEach(ch => ch.destroy());
-  chartInstances = {};
-  const labels = filtered.map(c => c.name.replace(/\.[^.]+$/, ''));
-  const cosScores = filtered.map(c => Number(c.cosinePct.toFixed(1)));
-  Chart.defaults.color = '#9ca3af';
-  Chart.defaults.borderColor = 'rgba(255,255,255,0.08)';
-  chartInstances.bar = new Chart(document.getElementById('barScoreChart'), {
-    type: 'bar',
-    data: { labels, datasets: [{ label: 'Cosine Similarity (%)', data: cosScores, backgroundColor: cosScores.map(v => v >= 60 ? '#10b981' : v >= 35 ? '#6366f1' : '#64748b'), borderRadius: 6 }] },
-    options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, max: 100 } } }
-  });
-  chartInstances.grouped = new Chart(document.getElementById('groupedSkillChart'), {
-    type: 'bar',
-    data: { labels, datasets: [{ label: 'Matched', data: filtered.map(c => c.matchedSkills.length), backgroundColor: '#10b981', borderRadius: 6 }, { label: 'Missing', data: filtered.map(c => c.missingSkills.length), backgroundColor: '#f59e0b', borderRadius: 6 }] },
-    options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } }
-  });
-  chartInstances.scatter = new Chart(document.getElementById('scatterChart'), {
-    type: 'scatter',
-    data: { datasets: [{ label: 'Candidates', data: filtered.map(c => ({ x: Number(c.cosinePct.toFixed(1)), y: Number(c.skillMatchPct.toFixed(1)), name: c.name })), backgroundColor: '#818cf8', pointRadius: 6 }] },
-    options: { responsive: true, maintainAspectRatio: false, scales: { x: { min: 0, max: 100 }, y: { min: 0, max: 100 } } }
-  });
+  renderCharts();
 }
 
 function renderMathCandidate(c) {
   const d = c.cosDetail;
+  const maxTfidf = Math.max(...c.topTerms.map(t => t.tfidf), 0.0001);
+  const jdPrep = currentAnalysis ? currentAnalysis.jdPrep : null;
+  const jdStemSet = new Set(jdPrep ? jdPrep.stems : []);
+  const sharedStems = [...new Set(c.prep.stems.filter(s => jdStemSet.has(s)))];
+
   document.getElementById('mathBreakdownContent').innerHTML = `
     <div class="grid md:grid-cols-3 gap-4">
-      <div class="panel p-4"><span class="font-mono-code text-[10px] text-indigo-400">01 · TOKENIZATION</span><p class="mt-1 font-serif-disp text-3xl">${c.prep.tokens.length} tokens</p><p class="mt-1 font-mono-code text-[11px] text-[var(--muted)] break-words">${escapeHtml(c.prep.tokens.slice(0, 18).join(', '))}...</p></div>
-      <div class="panel p-4"><span class="font-mono-code text-[10px] text-emerald-400">02 · STOPWORDS PRUNED</span><p class="mt-1 font-serif-disp text-3xl">${c.prep.noStop.length} retained</p><p class="mt-1 text-xs text-[var(--muted)]">Filtered ${c.prep.tokens.length - c.prep.noStop.length} high-frequency terms</p></div>
-      <div class="panel p-4"><span class="font-mono-code text-[10px] text-amber-400">03 · PORTER STEMMING</span><p class="mt-1 font-mono-code text-xs">${c.prep.noStop.slice(0, 5).map((w, i) => `${escapeHtml(w)} → ${escapeHtml(c.prep.stems[i])}`).join('<br>')}</p></div>
+      <div class="panel p-4"><span class="font-mono-code text-[10px] tone-accent">01 · TOKENIZATION</span><p class="mt-1 font-serif-disp text-3xl">${c.prep.tokens.length} tokens</p><p class="mt-1 font-mono-code text-[11px] text-[var(--muted)] break-words">${escapeHtml(c.prep.tokens.slice(0, 18).join(', '))}...</p></div>
+      <div class="panel p-4"><span class="font-mono-code text-[10px] tone-emerald">02 · STOPWORDS PRUNED</span><p class="mt-1 font-serif-disp text-3xl">${c.prep.noStop.length} retained</p><p class="mt-1 text-xs text-[var(--muted)]">Filtered ${c.prep.tokens.length - c.prep.noStop.length} high-frequency terms</p></div>
+      <div class="panel p-4"><span class="font-mono-code text-[10px] tone-amber">03 · PORTER STEMMING</span><p class="mt-1 font-mono-code text-xs">${c.prep.noStop.slice(0, 5).map((w, i) => `${escapeHtml(w)} → ${escapeHtml(c.prep.stems[i])}`).join('<br>')}</p></div>
     </div>
-    <div class="panel p-5 grid md:grid-cols-4 gap-3 text-center">
-      <div class="rounded-xl bg-[var(--surface-elev)] p-3"><span class="font-mono-code text-[10px] text-[var(--muted)]">DOT PRODUCT (A·B)</span><p class="mt-1 font-mono-code text-base font-semibold">${d.dot.toFixed(4)}</p></div>
-      <div class="rounded-xl bg-[var(--surface-elev)] p-3"><span class="font-mono-code text-[10px] text-[var(--muted)]">NORM |JD|</span><p class="mt-1 font-mono-code text-base font-semibold">${d.magA.toFixed(4)}</p></div>
-      <div class="rounded-xl bg-[var(--surface-elev)] p-3"><span class="font-mono-code text-[10px] text-[var(--muted)]">NORM |RESUME|</span><p class="mt-1 font-mono-code text-base font-semibold">${d.magB.toFixed(4)}</p></div>
-      <div class="rounded-xl bg-[var(--surface-elev)] p-3"><span class="font-mono-code text-[10px] text-emerald-400">COSINE SIMILARITY</span><p class="mt-1 font-mono-code text-base font-semibold text-emerald-400">${(d.similarity * 100).toFixed(2)}%</p></div>
+    <div class="panel p-5 space-y-4">
+      <div class="grid md:grid-cols-4 gap-3 text-center">
+        <div class="rounded-xl bg-[var(--surface-elev)] p-3"><span class="font-mono-code text-[10px] text-[var(--muted)]">DOT PRODUCT (A·B)</span><p class="mt-1 font-mono-code text-base font-semibold">${d.dot.toFixed(4)}</p></div>
+        <div class="rounded-xl bg-[var(--surface-elev)] p-3"><span class="font-mono-code text-[10px] text-[var(--muted)]">NORM |JD|</span><p class="mt-1 font-mono-code text-base font-semibold">${d.magA.toFixed(4)}</p></div>
+        <div class="rounded-xl bg-[var(--surface-elev)] p-3"><span class="font-mono-code text-[10px] text-[var(--muted)]">NORM |RESUME|</span><p class="mt-1 font-mono-code text-base font-semibold">${d.magB.toFixed(4)}</p></div>
+        <div class="rounded-xl bg-[var(--surface-elev)] p-3"><span class="font-mono-code text-[10px] tone-emerald">COSINE SIMILARITY</span><p class="mt-1 font-mono-code text-base font-semibold tone-emerald">${(d.similarity * 100).toFixed(2)}%</p></div>
+      </div>
+      <div class="rounded-xl border border-[var(--border)] bg-[var(--surface-elev)] px-4 py-3 font-mono-code text-xs flex flex-wrap items-center justify-between gap-2">
+        <span class="text-[var(--muted)]">cos(θ) = <span class="text-[var(--ink)]">${d.dot.toFixed(4)}</span> / (<span class="text-[var(--ink)]">${d.magA.toFixed(4)}</span> × <span class="text-[var(--ink)]">${d.magB.toFixed(4)}</span>) = <span class="tone-emerald font-semibold">${d.similarity.toFixed(4)}</span></span>
+        <span class="tone-accent">${sharedStems.length} overlapping stem(s) with JD</span>
+      </div>
+    </div>
+    <div class="grid lg:grid-cols-2 gap-4">
+      <div class="panel p-5 space-y-3">
+        <h4 class="text-sm font-semibold">Top Weighted TF-IDF Stems</h4>
+        <div class="space-y-2.5">
+          ${c.topTerms.map(t => {
+            const pct = Math.max(4, Math.round((t.tfidf / maxTfidf) * 100));
+            return `
+              <div class="space-y-1">
+                <div class="flex justify-between font-mono-code text-[11px]">
+                  <span class="tone-accent font-medium">${escapeHtml(t.term)}</span>
+                  <span class="text-[var(--muted)]">TF ${t.tf.toFixed(3)} · IDF ${t.idf.toFixed(2)} · <b class="text-[var(--ink)]">${t.tfidf.toFixed(4)}</b></span>
+                </div>
+                <div class="h-1.5 w-full rounded-full bg-[var(--bar-track)] overflow-hidden"><div class="h-full rounded-full bg-indigo-500" style="width:${pct}%"></div></div>
+              </div>
+            `;
+          }).join('') || '<p class="text-xs text-[var(--muted)]">No terms found.</p>'}
+        </div>
+      </div>
+      <div class="panel p-5 space-y-3">
+        <h4 class="text-sm font-semibold">Shared Vector Stems (JD ∩ Resume)</h4>
+        <p class="text-xs text-[var(--muted)]">These stemmed tokens appear in both the Job Description and this candidate, directly driving the dot product.</p>
+        <div class="flex flex-wrap gap-1.5">
+          ${sharedStems.slice(0, 36).map(s => `<span class="skill-pill skill-pill-matched">${escapeHtml(s)}</span>`).join('') || '<span class="text-xs text-[var(--muted)]">No overlapping stems</span>'}
+        </div>
+      </div>
     </div>
   `;
 }
@@ -973,14 +1325,18 @@ function toggleShortlist(id) {
     return `<div class="flex items-center justify-between rounded-xl border border-[var(--border)] bg-[var(--surface-elev)] p-4"><div><p class="text-sm font-semibold">${escapeHtml(c.name)}</p><p class="font-mono-code text-xs text-emerald-400">Cosine: ${c.cosinePct.toFixed(1)}%</p></div><button type="button" data-bag-rm="${cid}" class="text-xs text-[var(--muted)] hover:text-rose-400">Remove</button></div>`;
   }).join('') || '<p class="text-xs text-[var(--muted)] text-center py-8">No candidates shortlisted yet.</p>';
   document.querySelectorAll('[data-bag-rm]').forEach(b => b.addEventListener('click', () => toggleShortlist(b.getAttribute('data-bag-rm'))));
-  if (currentAnalysis) renderResultsDashboard();
+  if (currentAnalysis) renderResultsDashboard(false);
 }
+
+// Search & Sort controls inside Rankings tab
+document.getElementById('rankingsSearchInput').addEventListener('input', renderRankingsList);
+document.getElementById('rankingsSortSelect').addEventListener('change', renderRankingsList);
 
 // Tabs, Export, Theme
 document.querySelectorAll('.tab-btn').forEach(btn => {
   btn.addEventListener('click', () => {
-    document.querySelectorAll('.tab-btn').forEach(b => { b.className = 'tab-btn flex-1 min-w-[140px] rounded-xl px-4 py-2 text-xs font-medium text-[var(--muted)] hover:text-[var(--ink)] transition'; });
-    btn.className = 'tab-btn flex-1 min-w-[140px] rounded-xl bg-indigo-500 text-white px-4 py-2 text-xs font-semibold transition';
+    document.querySelectorAll('.tab-btn').forEach(b => { b.className = 'tab-btn flex-1 min-w-[140px] rounded-xl px-4 py-2 text-xs font-medium text-[var(--muted)] hover:text-[var(--ink)]'; });
+    btn.className = 'tab-btn flex-1 min-w-[140px] rounded-xl bg-indigo-500 text-white px-4 py-2 text-xs font-semibold';
     document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
     document.getElementById(`tab-${btn.dataset.tab}`).classList.remove('hidden');
   });
@@ -997,7 +1353,13 @@ function exportCsv() {
 }
 document.getElementById('downloadCsvBtn').addEventListener('click', exportCsv);
 document.getElementById('bag-export-csv-btn').addEventListener('click', exportCsv);
-document.getElementById('bag-clear-btn').addEventListener('click', () => { shortlistBag = []; document.getElementById('bag-count-badge').textContent = '0'; document.getElementById('bag-items').innerHTML = '<p class="text-xs text-[var(--muted)] text-center py-8">No candidates shortlisted yet.</p>'; if (currentAnalysis) renderResultsDashboard(); });
+document.getElementById('bag-clear-btn').addEventListener('click', () => {
+  shortlistBag = [];
+  document.getElementById('bag-count-badge').textContent = '0';
+  document.getElementById('bag-summary-line').textContent = '0 candidate(s) selected';
+  document.getElementById('bag-items').innerHTML = '<p class="text-xs text-[var(--muted)] text-center py-8">No candidates shortlisted yet.</p>';
+  if (currentAnalysis) renderResultsDashboard(false);
+});
 document.getElementById('open-bag-btn').addEventListener('click', () => document.getElementById('bag-drawer').classList.remove('hidden'));
 document.getElementById('close-bag-btn').addEventListener('click', () => document.getElementById('bag-drawer').classList.add('hidden'));
 document.getElementById('bag-backdrop').addEventListener('click', () => document.getElementById('bag-drawer').classList.add('hidden'));
@@ -1014,6 +1376,8 @@ document.getElementById('resetBtn').addEventListener('click', () => {
   useSampleResumes.checked = true;
   minThreshold.value = '0';
   document.getElementById('thresholdValueLabel').textContent = '0%';
+  document.getElementById('rankingsSearchInput').value = '';
+  document.getElementById('rankingsSortSelect').value = 'cosine';
   uploadedResumes = [];
   syncJDUI();
   renderResumePool();
@@ -1028,6 +1392,16 @@ document.getElementById('theme-toggle-btn').addEventListener('click', () => {
   const next = html.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
   html.setAttribute('data-theme', next);
   document.getElementById('theme-icon').textContent = next === 'light' ? '☾' : '☀';
+  if (currentAnalysis) renderCharts();
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    closeAddModal();
+    closePreviewModal();
+    closeShowreel();
+    document.getElementById('bag-drawer').classList.add('hidden');
+  }
 });
 
 // Architecture Interactive Stage List
@@ -1066,7 +1440,7 @@ let reelIdx = 0, reelPlaying = true, reelTimer = null;
 const showreelModal = document.getElementById('showreelModal');
 function renderReel() {
   const s = ARCH_STAGES[reelIdx];
-  document.getElementById('showreelProgressBars').innerHTML = ARCH_STAGES.map((_, i) => `<div class="h-1 rounded-full bg-white/10 overflow-hidden"><div class="h-full ${i <= reelIdx ? 'bg-indigo-400 w-full' : 'w-0'} transition-all"></div></div>`).join('');
+  document.getElementById('showreelProgressBars').innerHTML = ARCH_STAGES.map((_, i) => `<div class="h-1 rounded-full bg-[var(--bar-track)] overflow-hidden"><div class="h-full ${i <= reelIdx ? 'bg-indigo-400 w-full' : 'w-0'} transition-all"></div></div>`).join('');
   document.getElementById('showreelStage').innerHTML = `<div><span class="font-mono-code text-xs text-indigo-400">${s.badge}</span><h4 class="mt-2 text-xl font-semibold">${s.title}</h4><p class="mt-2 text-sm text-[var(--muted)]">${s.desc}</p></div><div class="mt-4 rounded-lg border border-[var(--border)] bg-[var(--surface-elev)] p-3 font-mono-code text-xs text-emerald-400">${s.preview}</div>`;
 }
 function openShowreel() {
@@ -1147,11 +1521,16 @@ syncJDUI();
 renderResumePool();
 updateHeroStack();
 
-// Load the project's real sample data (data/sample_*) from the backend.
-// If the backend is unreachable, the built-in samples above stay in place.
+// Check backend health & load the project's real sample data (data/sample_*)
 (async function loadBackendSamples() {
+  const dot = document.getElementById('engineStatusDot');
+  const txt = document.getElementById('engineStatusText');
   try {
-    const data = await apiFetch('/api/samples');
+    const [health, data] = await Promise.all([apiFetch('/api/health'), apiFetch('/api/samples')]);
+    if (health && health.status === 'ok' && dot && txt) {
+      dot.className = 'h-1.5 w-1.5 rounded-full bg-emerald-400';
+      txt.textContent = 'Engine Online';
+    }
     if (data.jds && data.jds.length) {
       SAMPLE_JDS = {};
       data.jds.forEach(j => { SAMPLE_JDS[j.id] = j.text; });
@@ -1163,6 +1542,10 @@ updateHeroStack();
       renderResumePool();
     }
   } catch (e) {
+    if (dot && txt) {
+      dot.className = 'h-1.5 w-1.5 rounded-full bg-rose-400';
+      txt.textContent = 'Offline Mode';
+    }
     showToast(e.message);
   }
 })();
